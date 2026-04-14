@@ -4,5 +4,5 @@ from .models import Calculation
 class CalculationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Calculation
-        fields = '__all__'
-        read_only_fields = ['result']
+        fields = ['id', 'expression', 'result', 'created_at']
+        read_only_fields = ['result', 'created_at']

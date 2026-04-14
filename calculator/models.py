@@ -4,6 +4,7 @@ from django.core.exceptions import ValidationError
 import re
 
 class Calculation(models.Model):
+    session_key = models.CharField(max_length=40, db_index=True, null=True, blank=True)
     expression = models.CharField(max_length=255, verbose_name="Kiruvchi ifoda")
     result = models.FloatField(null=True, blank=True, verbose_name="Natija")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Vaqti")
