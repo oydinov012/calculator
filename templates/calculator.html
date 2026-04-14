@@ -3,118 +3,219 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sodda Kalkulyator</title>
+    <title>Kalkulyator</title>
     <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        
         body {
-            font-family: sans-serif;
-            background-color: #f4f4f9;
+            background: #0f172a;
+            height: 100vh;
             display: flex;
             justify-content: center;
-            padding-top: 50px;
-            margin: 0;
+            align-items: center;
+            font-family: 'Segoe UI', sans-serif;
         }
 
-        .container {
-            background: #ffffff;
-            width: 350px;
-            padding: 25px;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        .calculator {
+            width: 360px;
+            background: #1e293b;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
         }
 
-        h2 {
-            text-align: center;
-            color: #333;
-            margin-bottom: 20px;
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            background: #020617;
         }
 
-        input[type="text"] {
-            width: 100%;
-            padding: 12px;
-            margin-bottom: 15px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            box-sizing: border-box; /* padding ichkarida qolishi uchun */
-            font-size: 16px;
-        }
-
-        .btn {
-            width: 100%;
-            padding: 12px;
-            background-color: #007bff;
+        .title {
             color: white;
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .tarix-btn {
+            background: #38bdf8;
+            color: black;
             border: none;
-            border-radius: 4px;
-            cursor: pointer;
+            padding: 10px 22px;
+            border-radius: 30px;
             font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
         }
 
-        .btn:hover {
-            background-color: #0056b3;
+        .display {
+            padding: 25px 24px 20px;
+            text-align: right;
+            background: #1e293b;
         }
 
-        .result-box {
-            margin-top: 20px;
+        .display-input {
+            font-size: 48px;
+            color: white;
+            min-height: 65px;
+            font-weight: 500;
+        }
+
+        .buttons {
             padding: 15px;
-            background-color: #e9ecef;
-            border-radius: 4px;
-            text-align: center;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        button {
+            height: 65px;
+            border: none;
+            border-radius: 16px;
+            font-size: 24px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .num { background: #334155; color: white; }
+        .op  { background: #38bdf8; color: black; font-weight: 600; }
+        .equal {
+            grid-column: span 4;
+            background: #22c55e;
+            font-size: 28px;
             font-weight: bold;
         }
 
-        .history-section {
-            margin-top: 25px;
-            border-top: 1px solid #eee;
-            padding-top: 15px;
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .history {
+            background: #020617;
+            color: white;
+            max-height: 280px;
+            overflow-y: auto;
+            padding: 15px 20px;
+            border-top: 1px solid #334155;
+            display: none;
         }
 
         .history-item {
-            font-size: 14px;
-            color: #555;
-            padding: 8px 0;
-            border-bottom: 1px solid #fafafa;
+            padding: 10px 0;
+            border-bottom: 1px solid #334155;
+            font-size: 15px;
         }
 
-        .error {
-            color: #d9534f;
-            font-size: 14px;
-            margin-top: 10px;
+        .history-item:last-child {
+            border-bottom: none;
         }
     </style>
-
 </head>
 <body>
-    <div class="container">
-    <p>ma'lumotlarni | 10 + 5 * 2 | yoki  | 12 + ( 2 *3 )| ko'rinishda kiriting </p>
-    <h2>Kalkulyator</h2>
 
-    <form method="POST">
-        {% csrf_token %}
-        <input type="text" name="expression" placeholder="___" required>
-        <button type="submit" class="btn">Hisoblash</button>
-    </form>
-
-    {% if result is not None %}
-        <div class="result-box">
-            Natija: {{ result }}
-        </div>
-    {% endif %}
-
-    {% if error %}
-        <div class="error">{{ error }}</div>
-    {% endif %}
-
-    <div class="history-section">
-        <small>Oxirgi amallar:</small>
-        {% for item in history %}
-            <div class="history-item">
-                {{ item.expression }} = <strong>{{ item.result }}</strong>
-            </div>
-        {% empty %}
-            <p style="font-size: 12px; color: #999;">Tarix bo'sh</p>
-        {% endfor %}
+<div class="calculator">
+    <!-- HEADER -->
+    <div class="header">
+        <div class="title">Kalkulyator</div>
+        <button class="tarix-btn" onclick="toggleHistory()">Tarix</button>
     </div>
+
+    <!-- DISPLAY -->
+    <div class="display">
+        <div id="display" class="display-input">0</div>
+    </div>
+
+    <!-- BUTTONS -->
+    <div class="buttons">
+        <button class="num" onclick="input('C')">C</button>
+        <button class="num" onclick="input('⌫')">⌫</button>
+        <button class="num" onclick="input('(')">(</button>
+        <button class="num" onclick="input(')')">)</button>
+
+        <button class="num" onclick="input('7')">7</button>
+        <button class="num" onclick="input('8')">8</button>
+        <button class="num" onclick="input('9')">9</button>
+        <button class="op" onclick="input('/')">÷</button>
+
+        <button class="num" onclick="input('4')">4</button>
+        <button class="num" onclick="input('5')">5</button>
+        <button class="num" onclick="input('6')">6</button>
+        <button class="op" onclick="input('-')">−</button>
+
+        <button class="num" onclick="input('1')">1</button>
+        <button class="num" onclick="input('2')">2</button>
+        <button class="num" onclick="input('3')">3</button>
+        <button class="op" onclick="input('+')">+</button>
+
+        <button class="num" onclick="input('0')" style="grid-column: span 2;">0</button>
+        <button class="num" onclick="input('.')">.</button>
+        <button class="op" onclick="input('*')">×</button>
+
+        <button class="equal" onclick="calculate()">=</button>
+    </div>
+
+    <!-- HISTORY -->
+    <div id="history" class="history"></div>
 </div>
+
+<script>
+let exp = "";
+let historyList = [];
+
+function input(val) {
+    let display = document.getElementById("display");
+    
+    if (val === "C") {
+        exp = "";
+    } else if (val === "⌫") {
+        exp = exp.slice(0, -1);
+    } else {
+        exp += val;
+    }
+    
+    display.innerText = exp || "0";
+}
+
+function calculate() {
+    if (!exp) return;
+    
+    try {
+        let result = eval(exp);
+        document.getElementById("display").innerText = result;
+
+        // Tarixga qo'shish
+        historyList.unshift(exp + " = " + result);
+        renderHistory();
+
+        exp = result.toString();
+    } catch(e) {
+        document.getElementById("display").innerText = "Xato";
+        exp = "";
+    }
+}
+
+function renderHistory() {
+    let historyDiv = document.getElementById("history");
+    historyDiv.innerHTML = "<strong style='color:#38bdf8;'>Tarix</strong>";
+    
+    historyList.forEach(item => {
+        let div = document.createElement("div");
+        div.className = "history-item";
+        div.innerText = item;
+        historyDiv.appendChild(div);
+    });
+}
+
+function toggleHistory() {
+    let historyDiv = document.getElementById("history");
+    if (historyDiv.style.display === "block") {
+        historyDiv.style.display = "none";
+    } else {
+        historyDiv.style.display = "block";
+    }
+}
+</script>
 
 </body>
 </html>
